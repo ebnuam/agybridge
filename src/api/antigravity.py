@@ -321,10 +321,11 @@ async def stream_request(
 
     # Credential affinity: derive session key
     session_key = _derive_session_key(model_name, body)
+    target_account = (log_ctx or {}).get("target_account")
 
     # 1. Fetch valid credential
     cred_result = await get_valid_credential(
-        model_name=model_name, session_key=session_key
+        model_name=model_name, session_key=session_key, target_email=target_account
     )
 
     if not cred_result:
@@ -392,7 +393,7 @@ async def stream_request(
     async def refresh_credential_fast():
         nonlocal current_file, access_token, auth_headers, project_id, final_payload
         cred_result = await get_valid_credential(
-            model_name=model_name, session_key=session_key
+            model_name=model_name, session_key=session_key, target_email=target_account
         )
         if not cred_result:
             return None
@@ -476,7 +477,7 @@ async def stream_request(
                         if next_cred_task is None and attempt < max_retries:
                             next_cred_task = asyncio.create_task(
                                 get_valid_credential(
-                                    model_name=model_name, session_key=session_key
+                                    model_name=model_name, session_key=session_key, target_email=target_account
                                 )
                             )
 
@@ -692,9 +693,10 @@ async def non_stream_request(
         })
 
     session_key = _derive_session_key(model_name, body)
+    target_account = (log_ctx or {}).get("target_account")
 
     cred_result = await get_valid_credential(
-        model_name=model_name, session_key=session_key
+        model_name=model_name, session_key=session_key, target_email=target_account
     )
 
     if not cred_result:
@@ -746,7 +748,7 @@ async def non_stream_request(
     async def refresh_credential_fast():
         nonlocal current_file, access_token, auth_headers, project_id, final_payload
         cred_result = await get_valid_credential(
-            model_name=model_name, session_key=session_key
+            model_name=model_name, session_key=session_key, target_email=target_account
         )
         if not cred_result:
             return None
@@ -836,7 +838,7 @@ async def non_stream_request(
                     if next_cred_task is None and attempt < max_retries:
                         next_cred_task = asyncio.create_task(
                             get_valid_credential(
-                                model_name=model_name, session_key=session_key
+                                model_name=model_name, session_key=session_key, target_email=target_account
                             )
                         )
 

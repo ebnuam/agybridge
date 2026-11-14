@@ -85,6 +85,7 @@ async def messages(
         "api_format": "anthropic",
         "client_ip": request.client.host if request.client else "",
         "client_model": claude_request.model,
+        "target_account": getattr(request.state, "target_account", None),
     }
 
     # Non-streaming request

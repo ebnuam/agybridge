@@ -96,6 +96,7 @@ async def chat_completions(
         "api_format": "openai",
         "client_ip": request.client.host if request.client else "",
         "client_model": openai_request.model,
+        "target_account": getattr(request.state, "target_account", None),
     }
 
     # Non-streaming request

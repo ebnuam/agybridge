@@ -112,6 +112,7 @@ async def generate_content(
             "api_format": "gemini",
             "client_ip": request.client.host if request.client else "",
             "client_model": model,
+            "target_account": getattr(request.state, "target_account", None),
         },
     )
 
@@ -163,6 +164,7 @@ async def stream_generate_content(
         "api_format": "gemini",
         "client_ip": request.client.host if request.client else "",
         "client_model": model,
+        "target_account": getattr(request.state, "target_account", None),
     }
 
     # ========== Streaming Anti-Truncation Generator ==========

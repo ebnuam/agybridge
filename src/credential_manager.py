@@ -27,14 +27,47 @@ def _reset_sticky() -> None:
 async def get_valid_credential(
     model_name: Optional[str] = None,
     session_key: Optional[str] = None,
+    target_email: Optional[str] = None,
 ) -> Optional[Tuple[str, Dict[str, Any]]]:
     """
-    Acquire available credential according to configured selection mode.
+    Acquire available credential according to configured selection mode or target email.
     Skips disabled and cooling credentials.
     Refreshes expired tokens automatically.
     """
     global _sticky_email
     database = await get_database()
+
+    # Target account isolation mode: when client explicitly requests a specific account
+    if target_email:
+        clean_target = target_email.strip().lower()
+        all_emails = await database.list_credentials()
+        matched_email = None
+        for em in all_emails:
+            if em.lower() == clean_target:
+                matched_email = em
+                break
+        if not matched_email:
+            for em in all_emails:
+                if clean_target in em.lower() or em.lower().startswith(clean_target):
+                    matched_email = em
+                    break
+
+        if matched_email:
+            result = await database.get_available_credential_by_email(
+                matched_email, model_name=model_name
+            )
+            if result:
+                log.debug(f"Target account routing matched: {matched_email}")
+                final = await _validate_or_refresh(result[0], result[1])
+                if final is not None:
+                    return final
+                log.warning(f"Target account {matched_email} token refresh/validation failed")
+            else:
+                log.warning(f"Target account {matched_email} is disabled or in cooldown for model {model_name}")
+        else:
+            log.warning(f"Target account '{target_email}' not found among credentials: {all_emails}")
+        return None
+
     mode = await get_credential_select_mode()
 
     # cache mode: check session affinity binding first

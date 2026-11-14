@@ -142,15 +142,39 @@ async def authenticate_flexible(
             headers={"WWW-Authenticate": "Bearer"},
         )
     
-    if token != password:
+    target_account = None
+    actual_token = token
+    if "#" in token:
+        actual_token, _, target_account = token.partition("#")
+    elif ":" in token and "@" in token:
+        actual_token, _, target_account = token.partition(":")
+
+    target_account = (target_account or "").strip().lower() or None
+
+    # Check headers or query parameter if target_account was not passed in token
+    if not target_account:
+        hdr_acc = request.headers.get("x-account") or request.headers.get("x-credential-email")
+        if hdr_acc:
+            target_account = hdr_acc.strip().lower()
+    if not target_account:
+        q_acc = request.query_params.get("account")
+        if q_acc:
+            target_account = q_acc.strip().lower()
+
+    if actual_token != password:
         log.debug(f"Authentication failed using {auth_method}")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Kata sandi API salah"
         )
     
+    # Store requested target account on request.state for downstream routing
+    request.state.target_account = target_account
+    if target_account:
+        log.info(f"Target account routing active: {target_account}")
+
     log.debug(f"Authentication successful using {auth_method}")
-    return token
+    return actual_token
 
 
 authenticate_bearer = authenticate_flexible
