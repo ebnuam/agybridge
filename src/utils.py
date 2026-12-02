@@ -55,11 +55,14 @@ CALLBACK_HOST = "localhost"
 _ANTI_TRUNCATION_PREFIXES = ("anti-truncate-", "notrunc-")
 
 _MODEL_ALIASES = {
-    "argon": "gemini-3.8-flash-high",
-    "argon-4": "gemini-3.8-flash-high",
-    "gemini-4-argon": "gemini-3.8-flash-high",
-    "gemini-4.0-argon": "gemini-3.8-flash-high",
-    "gemini-4-argon-thinking": "gemini-3.8-flash-high",
+    "argon": "gemini-4-hydrogen-high",
+    "argon-4": "gemini-4-hydrogen-high",
+    "gemini-4-argon": "gemini-4-hydrogen-high",
+    "gemini-4.0-argon": "gemini-4-hydrogen-high",
+    "gemini-4-argon-thinking": "gemini-4-hydrogen-high",
+    "gemini-3.8-flash-high": "gemini-4-hydrogen-high",
+    "gemini-3.8-flash-medium": "gemini-4-hydrogen-medium",
+    "gemini-3.8-flash-low": "gemini-4-hydrogen-low",
 }
 
 
